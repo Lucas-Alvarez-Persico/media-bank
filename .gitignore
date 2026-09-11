@@ -5,3 +5,6 @@ fotos/lopez-taibo/originales/
 fotos/bafa/originales/
 fotos/todavia-nosotras/originales/
 fotos/plan-hormiga/originales/
+
+# Config local de Claude Code (server de preview, permisos): no va al repo.
+.claude/
