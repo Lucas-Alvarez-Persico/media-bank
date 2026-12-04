@@ -27,8 +27,12 @@ function fixYtImg(img) {
 const video  = (id, title, meta) => ({ type: 'youtube', id, title, meta });
 // `thumb` (máx. 1000px, generada con scripts/make_thumbs.py) es lo que pinta la
 // revista y la grilla; `src` (original, ~6MB c/u) queda sólo para el lightbox.
+// Cada entrada es 'archivo' o ['archivo', proporción alto/ancho].
 const photos = (dir, files, title, meta = '') =>
-  files.map(f => ({ type: 'image', src: `fotos/${dir}/${f}`, thumb: `fotos/${dir}/thumbs/${f}`, title, meta }));
+  files.map(entry => {
+    const [f, ratio] = Array.isArray(entry) ? entry : [entry];
+    return { type: 'image', src: `fotos/${dir}/${f}`, thumb: `fotos/${dir}/thumbs/${f}`, title, meta, ratio };
+  });
 
 const francoItems = photos('franco-ladran-sancho', [
   '07ae18244794795.699f38d5bba80.webp', '0cc4de244794795.699f38d5b8347.webp',
@@ -84,6 +88,30 @@ const luchiItems = photos('luchi-davit', [
   'f3a89c233853197.68b7c3d0c15ad.webp', 'f5b11b233853197.68b7c3d0c1fa2.webp',
   'f5f30f233853197.68b7c3d0c2e8d.webp',
 ], 'Luchi Davit', 'En vivo · The Monkey\'s');
+
+// Recibidas: orden por fecha de toma (EXIF), de la más reciente a la más vieja.
+// Cada foto lleva su proporción (alto / ancho): el mural de Recibidas la usa
+// para repartirlas por filas sin perder ese orden (ver tileGrid).
+const lolaItems = photos('recibidas-lola', [
+  ['DSC09200.jpg', 1.778], ['DSC09125.jpg', 0.562], ['DSC09121.jpg', 1.778],
+  ['DSC09103.jpg', 1.778], ['DSC09074.jpg', 0.562], ['DSC09062.jpg', 0.562],
+  ['DSC09035.jpg', 1.778], ['DSC09031.jpg', 1.778], ['DSC09025.jpg', 1.778],
+  ['DSC08997.jpg', 0.562], ['DSC08941.jpg', 1.778], ['DSC08936.jpg', 0.562],
+  ['DSC08909.jpg', 1.778], ['DSC08888.jpg', 0.562], ['DSC08877.jpg', 0.562],
+  ['DSC08855.jpg', 1.778], ['DSC08854.jpg', 1.778], ['DSC08847.jpg', 0.562],
+  ['DSC08818.jpg', 0.562], ['DSC08767.jpg', 0.562], ['DSC08750.jpg', 1.778],
+  ['DSC08733.jpg', 0.562], ['DSC08700.jpg', 1.778], ['DSC08695.jpg', 1.778],
+  ['DSC08693.jpg', 0.562], ['DSC08675.jpg', 1.778], ['DSC08665.jpg', 0.562],
+  ['DSC08650.jpg', 1.778], ['DSC08643.jpg', 1.778], ['DSC08638.jpg', 1.778],
+  ['DSC08624.jpg', 1.778], ['DSC08615.jpg', 0.562], ['DSC08611.jpg', 0.562],
+  ['DSC08598.jpg', 1.778], ['DSC08592.jpg', 0.562], ['DSC08584.jpg', 0.562],
+  ['DSC08569.jpg', 0.562], ['DSC08559.jpg', 0.562], ['DSC08518.jpg', 0.562],
+  ['DSC08496.jpg', 0.562], ['DSC08490.jpg', 1.778], ['DSC08460.jpg', 0.562],
+  ['DSC08428.jpg', 0.562], ['DSC08389.jpg', 0.562], ['DSC08255.jpg', 0.562],
+  ['DSC08230.jpg', 0.562], ['DSC08223.jpg', 1.778], ['DSC08182.jpg', 1.778],
+  ['DSC08177.jpg', 0.562], ['DSC08171.jpg', 1.778], ['DSC08022.jpg', 0.562],
+  ['DSC07948.jpg', 0.562],
+], 'Lola', 'Recibida');
 
 // Video local del proyecto (mp4 comprimido a web — los originales pesan
 // >100MB y GitHub los rechaza). Se muestra en el mural con su poster (cuadro
@@ -191,6 +219,48 @@ const sections = [
     ],
   },
   {
+    id: 'recibidas', label: 'Recibidas', nav: 'Recibidas', accent: '#c9917f',
+    // Mural en orden de lectura (por filas): las fotos van por fecha.
+    rowOrder: true,
+    desc: 'Registro fotográfico de recibidas.',
+    works: [
+      { title: 'Lola', meta: 'Recibida · Fotografía',
+        items: lolaItems },
+    ],
+  },
+  {
+    id: 'cobertura-shows', label: 'Cobertura de Shows', nav: 'Cobertura', accent: '#c9b07f',
+    desc: 'Registro fotográfico de shows en vivo.',
+    works: [
+      { title: 'Franco Martínez', meta: 'En vivo · La Tangente',
+        desc: 'Cobertura fotográfica del show en La Tangente. Registro visual del concierto, priorizando el movimiento, la luz y la emoción del momento.',
+        dividerThumb: 'fotos/coberturas-portada/thumbs/la-tangente.jpg',
+        items: tangenteItems },
+      { title: 'Franco Martínez', meta: 'En vivo · Ladrán Sancho',
+        desc: 'Cobertura fotográfica del show en Ladrán Sancho. Registro de la puesta en escena y la atmósfera del concierto a través de una mirada documental.',
+        dividerThumb: 'fotos/coberturas-portada/thumbs/ladran-sancho.jpg',
+        items: francoItems },
+      { title: 'Luchi Davit', meta: 'En vivo · The Monkey´s',
+        desc: 'Cobertura fotográfica del show en The Monkey´s. Registro del vivo, capturando la energía del escenario, la iluminación y la conexión con el público.',
+        items: luchiItems },
+    ],
+  },
+  {
+    id: 'tapa-de-disco', label: 'Tapa de Disco', nav: 'Tapas', accent: '#a68ac9',
+    desc: 'Arte de tapa para músicos y proyectos discográficos.',
+    works: [
+      { title: 'Las Palabras Justas', meta: 'Franco Martínez', variant: 'editorial',
+        desc: 'Desarrollo de la identidad visual del álbum a partir de una serie fotográfica de retratos y detalles, trabajando una estética de colores intensos y una propuesta tipográfica integrada a la imagen. La propuesta toma como punto de partida la relación entre la mirada y las palabras, en diálogo con el concepto de «Los ojos tienen las palabras justas».',
+        cover: 'fotos/tapa-de-disco/las-palabras-justas-frente.jpg',
+        cta: 'Ver diseño completo',
+        // Al tocar la tapa se abre la caja de CD en 3D, que se da vuelta.
+        // Cajas fotográficas (del mockup): la caja dibujada por CSS no se veía real.
+        disc: { frente: 'fotos/tapa-de-disco/caja-frente.jpg',
+                reverso: 'fotos/tapa-de-disco/caja-reverso.jpg' },
+        items: [] },
+    ],
+  },
+  {
     id: 'moda', label: 'Moda', nav: 'Moda', accent: '#c98aa6',
     desc: 'Campañas de moda, branding y paid media.',
     works: [
@@ -239,40 +309,6 @@ const sections = [
         desc: 'Producción y edición de contenido audiovisual para branding y paid media. Desarrollo de piezas para redes sociales.',
         variant: 'full', coverSide: true, cover: 'fotos/lopez-taibo/cover.jpg',
         items: lopezTaiboItems },
-    ],
-  },
-  {
-    // Sección nueva, todavía sin trabajos cargados: la portada de sección se
-    // arma igual (número, título y descripción) y sin miniaturas.
-    id: 'tapa-de-disco', label: 'Tapa de Disco', nav: 'Tapas', accent: '#a68ac9',
-    desc: 'Arte de tapa para músicos y proyectos discográficos.',
-    works: [
-      { title: 'Las Palabras Justas', meta: 'Franco Martínez', variant: 'editorial',
-        desc: 'Desarrollo de la identidad visual del álbum a partir de una serie fotográfica de retratos y detalles, trabajando una estética de colores intensos y una propuesta tipográfica integrada a la imagen. La propuesta toma como punto de partida la relación entre la mirada y las palabras, en diálogo con el concepto de «Los ojos tienen las palabras justas».',
-        cover: 'fotos/tapa-de-disco/las-palabras-justas-frente.jpg',
-        cta: 'Ver diseño completo',
-        // Al tocar la tapa se abre la caja de CD en 3D, que se da vuelta.
-        // Cajas fotográficas (del mockup): la caja dibujada por CSS no se veía real.
-        disc: { frente: 'fotos/tapa-de-disco/caja-frente.jpg',
-                reverso: 'fotos/tapa-de-disco/caja-reverso.jpg' },
-        items: [] },
-    ],
-  },
-  {
-    id: 'cobertura-shows', label: 'Cobertura de Shows', nav: 'Cobertura', accent: '#c9b07f',
-    desc: 'Registro fotográfico de shows en vivo.',
-    works: [
-      { title: 'Franco Martínez', meta: 'En vivo · La Tangente',
-        desc: 'Cobertura fotográfica del show en La Tangente. Registro visual del concierto, priorizando el movimiento, la luz y la emoción del momento.',
-        dividerThumb: 'fotos/coberturas-portada/thumbs/la-tangente.jpg',
-        items: tangenteItems },
-      { title: 'Franco Martínez', meta: 'En vivo · Ladrán Sancho',
-        desc: 'Cobertura fotográfica del show en Ladrán Sancho. Registro de la puesta en escena y la atmósfera del concierto a través de una mirada documental.',
-        dividerThumb: 'fotos/coberturas-portada/thumbs/ladran-sancho.jpg',
-        items: francoItems },
-      { title: 'Luchi Davit', meta: 'En vivo · The Monkey´s',
-        desc: 'Cobertura fotográfica del show en The Monkey´s. Registro del vivo, capturando la energía del escenario, la iluminación y la conexión con el público.',
-        items: luchiItems },
     ],
   },
   {
@@ -1022,23 +1058,67 @@ function tileMarkup(item) {
 
 // Mural de un conjunto de items. `lbItems` se fija al set mostrado para que el
 // lightbox (prev/next) navegue dentro de la galería visible.
-function tileGrid(items, asGrid) {
+function tileGrid(items, asGrid, rowOrder) {
   lbItems = items;
   const grid = document.createElement('div');
   // `asGrid`: grilla ordenada para sets de proporción uniforme (el masonry de
   // columnas dejaba una columna corta y un hueco al final).
-  grid.className = 'masonry' + (asGrid ? ' masonry--grid' : '');
-  items.forEach((item, i) => {
+  // `rowOrder`: masonry que se lee por filas (ver layoutRows).
+  grid.className = 'masonry' + (asGrid ? ' masonry--grid' : rowOrder ? ' masonry--rows' : '');
+  const els = items.map((item, i) => {
     const el = document.createElement('div');
     el.className = 'masonry__item' + (item.type === 'youtube' || item.type === 'video' ? ' masonry__item--video' : '');
     el.style.animationDelay = (i * 0.04) + 's';
+    // Reserva el alto de la foto antes de que cargue: sin esto el mural salta.
+    if (item.ratio) el.style.aspectRatio = `1 / ${item.ratio}`;
     el.innerHTML = tileMarkup(item);
     const yt = el.querySelector('img[data-yt]');
     if (yt) fixYtImg(yt);
     el.addEventListener('click', () => openLightbox(i));
-    grid.appendChild(el);
+    if (!rowOrder || asGrid) grid.appendChild(el);
+    return el;
   });
+  if (rowOrder && !asGrid) layoutRows(grid, items, els);
   return grid;
+}
+
+// Masonry en orden de lectura. Las columnas CSS (`columns`) llenan la primera
+// columna de arriba abajo antes de pasar a la siguiente, así que en una galería
+// ordenada la foto 2 quedaba debajo de la 1 y al lado aparecía una de la mitad.
+// Acá cada foto va a la columna más corta en ese momento (calculado con su
+// proporción), y el orden se lee de izquierda a derecha y de arriba abajo.
+// La cantidad de columnas sale del CSS de `.masonry` (column-count, que en un
+// contenedor flex no se aplica pero se puede leer) y se rearma al cambiar.
+function layoutRows(grid, items, els) {
+  let cols = 0;
+  const arrange = () => {
+    const n = parseInt(getComputedStyle(grid).columnCount, 10) || 3;
+    if (n === cols) return;
+    cols = n;
+    const columns = Array.from({ length: n }, () => {
+      const c = document.createElement('div');
+      c.className = 'masonry__col';
+      return c;
+    });
+    const heights = new Array(n).fill(0);
+    els.forEach((el, i) => {
+      let k = 0;
+      // Tolerancia: con alturas casi iguales gana la columna de la izquierda,
+      // para no saltar de lado por diferencias mínimas.
+      for (let j = 1; j < n; j++) if (heights[j] < heights[k] - 0.01) k = j;
+      columns[k].appendChild(el);
+      heights[k] += (items[i].ratio || 1) + 0.03; // + el margen entre fotos
+    });
+    grid.replaceChildren(...columns);
+  };
+  // Primera vez: el mural todavía no está en el DOM y no tiene estilos
+  // calculados; se arma recién al insertarlo.
+  requestAnimationFrame(arrange);
+  const onResize = () => {
+    if (!grid.isConnected) { window.removeEventListener('resize', onResize); return; }
+    arrange();
+  };
+  window.addEventListener('resize', onResize);
 }
 
 function openWork(work) {
@@ -1099,7 +1179,8 @@ function openWork(work) {
   } else {
     body.className = 'work__body';
     body.innerHTML = '';
-    body.appendChild(tileGrid(work.items, work.gridGallery));
+    body.appendChild(tileGrid(work.items, work.gridGallery,
+                              work.rowOrder || (work.section && work.section.rowOrder)));
   }
 
   const w = document.getElementById('work');
@@ -1214,26 +1295,44 @@ function openCV() {
   if (!img.getAttribute('src')) img.src = img.dataset.src;
   clearTimeout(cvSalida);
   cv.classList.remove('is-closing', 'is-zoomed');
-  cv.classList.add('open');
+  cv.classList.add('open', 'is-landing');      // is-landing: la caída, una sola vez
   cv.setAttribute('aria-hidden', 'false');
   document.body.classList.add('cv-abierto');   // el navbar cede su lugar
   document.body.style.overflow = 'hidden';
 }
 
-// La hoja se levanta y recién ahí se saca el overlay (si no, desaparecía de golpe).
+// La hoja se levanta y se va; el overlay se saca recién cuando terminó de irse
+// (lo avisa animationend). Antes un setTimeout lo sacaba a la par: la hoja
+// volvía a aparecer en su lugar y se desvanecía de nuevo.
 let cvSalida;
 function closeCV() {
   const cv = document.getElementById('cv');
-  if (!cv.classList.contains('open')) return;
+  if (!cv.classList.contains('open') || cv.classList.contains('is-closing')) return;
   cv.classList.add('is-closing');
   document.body.classList.remove('cv-abierto');  // vuelve el navbar
+  // Red de seguridad por si animationend no llega: sin ella el overlay quedaría
+  // invisible pero tapando los clicks de toda la página.
   clearTimeout(cvSalida);
-  cvSalida = setTimeout(() => {
-    cv.classList.remove('open', 'is-closing', 'is-zoomed');
-    cv.setAttribute('aria-hidden', 'true');
-    document.getElementById('cvStage').scrollTop = 0;
-    document.body.style.overflow = '';
-  }, 320);
+  cvSalida = setTimeout(terminarCierreCV, 900);
+}
+
+function terminarCierreCV() {
+  const cv = document.getElementById('cv');
+  clearTimeout(cvSalida);
+  if (!cv.classList.contains('is-closing')) return;
+  cv.classList.remove('open', 'is-closing', 'is-zoomed', 'is-landing');
+  cv.setAttribute('aria-hidden', 'true');
+  document.getElementById('cvStage').scrollTop = 0;
+  document.body.style.overflow = '';
+}
+
+// Una animación de la hoja terminó: o aterrizó (se suelta la caída, así el zoom
+// no la repite) o terminó de irse (se cierra el overlay).
+function cvAnimacionTermino(e) {
+  if (e.target !== e.currentTarget) return;
+  const cv = document.getElementById('cv');
+  if (cv.classList.contains('is-closing')) terminarCierreCV();
+  else cv.classList.remove('is-landing');
 }
 
 // Acercarla para leerla cómoda (y volver a alejarla).
@@ -1369,6 +1468,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('cvClose').addEventListener('click', closeCV);
   document.getElementById('cvSheet').addEventListener('click', toggleCVZoom);
+  document.getElementById('cvSheet').addEventListener('animationend', cvAnimacionTermino);
   document.getElementById('cvSheet').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCVZoom(); }
   });

@@ -952,8 +952,11 @@ body.is-table .book::after  { opacity: 1; }
   z-index: 700;
   display: flex;
   justify-content: center;
-  padding: 12px 14px;
+  /* Margen a ambos lados = lugar del botón "Dejar en la mesa" (fijo arriba a la
+     derecha): la barra queda centrada y nunca pasa por debajo del botón. */
+  padding: 12px var(--zoomout-room);
   pointer-events: none;
+  --zoomout-room: 192px;
 }
 .topnav[hidden] { display: none; }
 
@@ -991,6 +994,14 @@ body.is-table .book::after  { opacity: 1; }
 .topnav__tab.is-active {
   color: var(--tab-accent);
   background: color-mix(in srgb, var(--tab-accent) 16%, transparent);
+}
+
+/* Pantallas medianas: con el margen simétrico no entran todas las pestañas.
+   Se libera sólo el lado izquierdo y se compactan las pestañas. Si aun así no
+   entran, la barra se desliza y la pestaña activa se centra sola (app.js). */
+@media (max-width: 1340px) {
+  .topnav { padding-left: 14px; }
+  .topnav__tab { padding: 8px 10px; letter-spacing: 0.08em; }
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -1167,6 +1178,12 @@ body.is-table .book::after  { opacity: 1; }
   gap: 12px;
 }
 .masonry--grid .masonry__item { margin-bottom: 0; }
+
+/* Masonry en orden de lectura (opt-in con `rowOrder`, p. ej. Recibidas): app.js
+   reparte las fotos en columnas propias. Hereda `columns` de .masonry sólo
+   para leer cuántas van; en un contenedor flex no se aplica. */
+.masonry--rows { display: flex; gap: 12px; align-items: flex-start; }
+.masonry__col { flex: 1 1 0; min-width: 0; }
 @media (max-width: 1100px) { .masonry--grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 700px)  { .masonry--grid { grid-template-columns: 1fr; } }
 
@@ -1311,14 +1328,22 @@ body.cv-abierto .topnav { opacity: 0; pointer-events: none; }
   aspect-ratio: 1600 / 2263;        /* la hoja del CV */
   border-radius: 2px;
   overflow: hidden;
-  background: #fff;
+  /* El blanco del papel va 1px adentro del canto. Si llegaba al borde, al rotar
+     la hoja el antialiasing lo mezclaba con el de la imagen y quedaba un filo
+     claro alrededor del encabezado rojo. Sólo se ve mientras carga la imagen. */
+  background: linear-gradient(#fff, #fff) center / calc(100% - 2px) calc(100% - 2px) no-repeat;
   cursor: zoom-in;
   transform: rotate(-1.4deg);
   transform-origin: 50% 0%;
   box-shadow: 0 34px 70px rgba(0,0,0,0.55), 0 6px 16px rgba(0,0,0,0.45);
   transition: height 0.42s cubic-bezier(0.22,1,0.36,1), transform 0.42s cubic-bezier(0.22,1,0.36,1);
 }
-.cv.open .cv__sheet { animation: cvCae 0.8s cubic-bezier(0.18, 0.85, 0.25, 1) both; }
+/* La caída corre una sola vez: JS saca `is-landing` al aterrizar. Si colgara de
+   `.open`, alejar el zoom la volvía a tirar desde arriba. */
+.cv.is-landing .cv__sheet { animation: cvCae 0.8s cubic-bezier(0.18, 0.85, 0.25, 1) both; }
+/* Con el CV cerrado la hoja queda invisible y sin transiciones: así no reaparece
+   al terminar la salida, y el zoom se resetea sin animarse a escondidas. */
+.cv:not(.open) .cv__sheet { opacity: 0; transition: none; }
 
 /* Cae desde arriba, inclinada; toca, rebota apenas y se asienta torcida. */
 @keyframes cvCae {
@@ -1338,12 +1363,6 @@ body.cv-abierto .topnav { opacity: 0; pointer-events: none; }
     box-shadow: 0 34px 70px rgba(0,0,0,0.55), 0 6px 16px rgba(0,0,0,0.45);
   }
 }
-/* Al cerrar, la hoja se levanta y se va. */
-.cv.is-closing .cv__sheet { animation: cvSeVa 0.32s ease-in both; }
-@keyframes cvSeVa {
-  to { opacity: 0; transform: translateY(-16%) rotate(-5deg) scale(1.03); }
-}
-
 /* Al tocarla se acerca a pantalla completa: llena el alto disponible (debajo de
    los botones) y se endereza, como al levantar el papel para leerlo. */
 .cv.is-zoomed .cv__stage {
@@ -1357,9 +1376,30 @@ body.cv-abierto .topnav { opacity: 0; pointer-events: none; }
   transform: rotate(0deg);
   box-shadow: none;
   cursor: zoom-out;
-  animation: none;
 }
 .cv__page { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* Al cerrar, la hoja se levanta de la mesa y se va por arriba: el camino inverso
+   de la caída, que termina justo en la pose donde arranca cvCae. Va después del
+   zoom para ganarle también cuando se cierra con la hoja ampliada. Sin keyframe
+   inicial, así parte de donde esté (apoyada o ampliada) sin saltos. */
+.cv.is-closing .cv__sheet { animation: cvSeVa 0.6s cubic-bezier(0.3, 0, 0.4, 1) both; }
+@keyframes cvSeVa {
+  /* 1) La despega (con la curva suave del shorthand): sube un poco hacia la
+     cámara y la sombra se abre. Después acelera hacia afuera. */
+  30% {
+    opacity: 1;
+    transform: translateY(-1.5%) rotateX(0deg) rotate(-2.4deg) scale(1.03);
+    box-shadow: 0 60px 100px rgba(0,0,0,0.45), 0 14px 28px rgba(0,0,0,0.3);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+  }
+  /* 2) Y se la lleva, acelerando: inclinada, como se la levanta del borde. */
+  100% {
+    opacity: 0;
+    transform: translateY(-125%) rotateX(34deg) rotate(-7deg) scale(1.06);
+    box-shadow: 0 120px 140px rgba(0,0,0,0.28);
+  }
+}
 
 /* Ocupan el lugar exacto del navbar (misma posición, misma píldora) y aparecen
    cuando la hoja ya aterrizó. */
@@ -1398,8 +1438,11 @@ body.cv-abierto .topnav { opacity: 0; pointer-events: none; }
 
 /* Sin animaciones para quien las tenga desactivadas en el sistema. */
 @media (prefers-reduced-motion: reduce) {
-  .cv.open .cv__sheet, .cv.is-closing .cv__sheet { animation: none; }
+  .cv.is-landing .cv__sheet { animation: cvAparece 0.3s ease both; }
+  .cv.is-closing .cv__sheet { animation: cvDesvanece 0.25s ease both; }
 }
+@keyframes cvAparece   { from { opacity: 0; } }
+@keyframes cvDesvanece { to   { opacity: 0; } }
 
 /* ════════════════════════════════════════════════════════════
    CAJA DE CD — tapa ampliada que gira para mostrar el reverso
@@ -1603,6 +1646,9 @@ body.cv-abierto .topnav { opacity: 0; pointer-events: none; }
     left: 50%;
     transform: translateX(-50%);
   }
+  /* Con el botón abajo, la barra de secciones vuelve a usar todo el ancho. */
+  .topnav { padding: 12px 14px; }
+  .topnav__tab { padding: 8px 16px; letter-spacing: 0.13em; }
 
   /* Sub-galerías en el celu: el menú pasa a fila horizontal arriba */
   .work__body--cats { grid-template-columns: 1fr; gap: 6px; }
