@@ -113,6 +113,23 @@ const lolaItems = photos('recibidas-lola', [
   ['DSC07948.jpg', 0.562],
 ], 'Lola', 'Recibida');
 
+// Abril: las de la carpeta por fecha de toma (más reciente primero) y al final
+// las cinco de adentro, en el orden en que se pasaron (no traen fecha).
+const abrilItems = photos('recibidas-abril', [
+  ['DSC00577.jpg', 0.562], ['DSC00544.jpg', 1.778], ['DSC00521.jpg', 1.778],
+  ['DSC00360.jpg', 0.562], ['DSC00357.jpg', 0.562], ['DSC00334.jpg', 1.778],
+  ['DSC00331.jpg', 0.562], ['DSC00192.jpg', 1.778], ['DSC00185.jpg', 1.778],
+  ['DSC00138.jpg', 0.562], ['DSC00129.jpg', 1.778], ['DSC00109.jpg', 0.562],
+  ['DSC00076.jpg', 0.562], ['DSC00033.jpg', 1.778], ['DSC09981.jpg', 0.562],
+  ['DSC09979.jpg', 1.778], ['DSC09975.jpg', 0.562], ['DSC09969.jpg', 0.562],
+  ['DSC09943.jpg', 0.562], ['DSC09928.jpg', 0.562], ['DSC09923.jpg', 1.778],
+  ['DSC09922.jpg', 0.562], ['DSC09921.jpg', 1.778], ['DSC09920.jpg', 0.562],
+  ['DSC09908.jpg', 0.562], ['DSC09869.jpg', 0.562], ['DSC09861.jpg', 1.778],
+  ['DSC09827.jpg', 1.778], ['DSC09811.jpg', 1.778],
+  ['adentro-1.jpg', 0.562], ['adentro-2.jpg', 0.562], ['adentro-3.jpg', 0.562],
+  ['adentro-4.jpg', 0.562], ['adentro-5.jpg', 0.562],
+], 'Abril', 'Recibida');
+
 // Video local del proyecto (mp4 comprimido a web — los originales pesan
 // >100MB y GitHub los rechaza). Se muestra en el mural con su poster (cuadro
 // extraído con ffmpeg, ya que el primer segundo de varias piezas es una placa)
@@ -226,6 +243,8 @@ const sections = [
     works: [
       { title: 'Lola', meta: 'Recibida · Fotografía',
         items: lolaItems },
+      { title: 'Abril', meta: 'Recibida · Fotografía',
+        items: abrilItems },
     ],
   },
   {
