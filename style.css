@@ -519,7 +519,7 @@ body.is-table .book::after  { opacity: 1; }
   width: clamp(56px, 9vw, 104px);
   aspect-ratio: 3 / 4;
   background-size: cover;
-  background-position: center;
+  background-position: var(--pos, center);
   border-radius: 3px;
   filter: grayscale(0.2);
 }
@@ -712,7 +712,12 @@ body.is-table .book::after  { opacity: 1; }
   gap: 6px;
   padding: 14px;
 }
-.v-collage .collage__cell { background-size: cover; background-position: center; border-radius: 2px; }
+.v-collage .collage__cell {
+  background-size: cover;
+  /* Encuadre por celda (work.collage en app.js); en el celu puede ser otro. */
+  background-position: var(--pos, center);
+  border-radius: 2px;
+}
 .v-collage .collage__cell.c0 { grid-row: span 2; }
 .v-collage .collage__cell.c3 { grid-column: span 2; }
 .v-collage .work-col {
@@ -1612,7 +1617,11 @@ body.cv-abierto .topnav { opacity: 0; pointer-events: none; }
   }
   .v-collage .collage { grid-template-rows: repeat(2, 1fr); }
   .v-collage .collage__cell.c0 { grid-row: span 1; }
+  /* 2×2: la celda ancha de PC pasa a ser una más (si ocupaba dos columnas,
+     caía a una tercera fila invisible y dejaba un hueco abajo a la derecha). */
+  .v-collage .collage__cell.c3 { grid-column: span 1; }
   .v-collage .collage__cell.c4 { display: none; }
+  .v-collage .collage__cell { background-position: var(--pos-celu, var(--pos, center)); }
 
   .divider__main { max-width: 100%; }
   .divider__thumbs { display: none; }

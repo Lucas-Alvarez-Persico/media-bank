@@ -241,9 +241,23 @@ const sections = [
     rowOrder: true,
     desc: 'Registro fotográfico de recibidas.',
     works: [
+      // `collage`: qué fotos van en la tapa y su encuadre en PC y en el celu
+      // (ver collageCells), elegidos para que no se corte ninguna cara.
       { title: 'Lola', meta: 'Recibida · Fotografía',
+        collage: [
+          ['DSC09103.jpg', '50% 30%', '50% 15%'],
+          ['DSC09125.jpg', '85% 50%', '100% 50%'],
+          ['DSC09062.jpg', '45% 50%'],
+          ['DSC08496.jpg', '50% 5%', '35% 50%'],
+        ],
         items: lolaItems },
       { title: 'Abril', meta: 'Recibida · Fotografía',
+        collage: [
+          ['DSC00521.jpg', '50% 30%', '50% 25%'],
+          ['DSC00577.jpg', 'center'],
+          ['DSC00360.jpg', 'center'],
+          ['DSC09981.jpg', 'center', '45% 50%'],
+        ],
         items: abrilItems },
     ],
   },
@@ -473,6 +487,24 @@ function workCoverAttrs(work) {
   if (!vid) return `data-bg=""${pos}`;
   return `data-bg="url('${ytThumbHD(vid.id)}')" data-bg-fallback="url('${ytThumb(vid.id)}')"${pos}`;
 }
+// Celdas del collage. Por defecto, las primeras fotos del work centradas. Con
+// `work.collage` se eligen las fotos y su encuadre: [archivo, posPC, posCelu].
+// Las celdas cambian de forma según la pantalla (en PC: vertical, dos casi
+// cuadradas y una apaisada; en el celu, cuatro iguales), así que el encuadre
+// del celu puede ser otro. Las posiciones son las de background-position.
+function collageCells(work) {
+  const imgs = work.items.filter(it => it.type === 'image');
+  if (!work.collage) {
+    return imgs.slice(0, 5).map(it => ({ url: it.thumb || it.src, style: '' }));
+  }
+  return work.collage.map(([file, pos, posCelu]) => {
+    const it = imgs.find(x => x.src.endsWith('/' + file));
+    if (!it) console.warn(`collage de "${work.title}": no está ${file}`);
+    const vars = [pos && `--pos:${pos}`, posCelu && `--pos-celu:${posCelu}`].filter(Boolean).join(';');
+    return { url: it ? (it.thumb || it.src) : '', style: vars ? ` style="${vars}"` : '' };
+  });
+}
+
 // Un work de un solo video (de YouTube o alojado acá): la página muestra el
 // play sobre la tapa y al abrirla va directo al reproductor, sin galería.
 const isVideoWork = (work) =>
@@ -574,8 +606,8 @@ function workHTML(def) {
   }
 
   // collage (proyectos con muchas fotos — siempre fotos, nunca video)
-  const thumbs = w.items.filter(it => it.type === 'image').slice(0, 5)
-    .map((it, i) => `<div class="collage__cell c${i} lazy-bg" data-bg="url('${it.thumb || it.src}')"></div>`).join('');
+  const thumbs = collageCells(w)
+    .map((c, i) => `<div class="collage__cell c${i} lazy-bg" data-bg="url('${c.url}')"${c.style}></div>`).join('');
   return `
     <div class="pg pg--work v-collage" style="--accent:${acc}">
       <div class="collage">${thumbs}</div>
@@ -638,7 +670,11 @@ function frontHTML(def, i) {
       // `dividerThumb` permite una imagen chica propia para la portada de sección,
       // distinta de la tapa del trabajo.
       const thumbs = sec.works.filter(w => w.items.length).slice(0, 3).map(w => {
-        const attrs = w.dividerThumb ? `data-bg="url('${w.dividerThumb}')"` : workCoverAttrs(w);
+        // Con collage elegido, la miniatura es su celda grande (vertical, como
+        // ésta) con el mismo encuadre: así tampoco se cortan caras acá.
+        const c0 = w.collage && collageCells(w)[0];
+        const attrs = w.dividerThumb ? `data-bg="url('${w.dividerThumb}')"`
+          : c0 ? `data-bg="url('${c0.url}')"${c0.style}` : workCoverAttrs(w);
         return `<div class="divider__thumb lazy-bg" ${attrs}></div>`;
       }).join('');
       return `
