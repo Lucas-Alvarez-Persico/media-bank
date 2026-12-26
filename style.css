@@ -257,9 +257,11 @@ body.is-table .book::after  { opacity: 1; }
 }
 .page__back {
   transform: rotateY(180deg);
+  visibility: hidden; /* es otra capa de GPU por hoja: sólo se pinta en la que gira */
   background:
     radial-gradient(60% 50% at 50% 45%, #131210 0%, var(--page-2) 75%);
 }
+.page.is-turning .page__back { visibility: visible; }
 .page__back::after {
   content: 'MLP';
   position: absolute; inset: 0;

@@ -791,10 +791,17 @@ function layout() {
 // descarta su textura y el giro hacia atrás arrancaba rasterizando la hoja
 // entera en el primer frame — por eso se sentía trabado. Hacia adelante nunca
 // pasó porque la hoja que gira es la página actual, ya pintada.
+//
+// Las hojas lejanas van en `hidden`: cada hoja es una capa 3D del tamaño de la
+// pantalla y, aunque estén tapadas, el navegador las pinta todas (~550MB de
+// texturas en un celu de alta densidad). En Android, al pasarse del presupuesto
+// de GPU, Chrome deja pedazos sin pintar: se veía media página con la de abajo
+// asomando, y desaparecían las flechas y el menú (Moto Edge 50).
 function pageBaseStyles() {
   pages.forEach((p, i) => {
-    const warm = i < cur && i >= cur - BG_BEHIND;
-    p.style.visibility    = warm ? 'visible' : ''; // pisa el hidden de .is-flipped
+    const warm = i < cur && i >= cur - WARM_BEHIND;
+    const far  = i > cur + 1;
+    p.style.visibility    = warm ? 'visible' : far ? 'hidden' : ''; // 'visible' pisa el hidden de .is-flipped
     p.style.opacity       = warm ? '0' : '';
     p.style.willChange    = warm ? 'transform' : '';
     p.style.pointerEvents = warm ? 'none' : '';
@@ -808,6 +815,7 @@ function pageBaseStyles() {
 
 // ── Carga diferida de fondos (clave para no saturar la memoria en celular) ──
 const BG_BEHIND = 2, BG_AHEAD = 3; // ventana de páginas con imagen cargada
+const WARM_BEHIND = 1;             // hojas ya pasadas que se mantienen pintadas
 function loadNear() {
   const lo = Math.max(0, cur - BG_BEHIND);
   const hi = Math.min(pages.length - 1, cur + BG_AHEAD);
@@ -914,6 +922,7 @@ let activeFlips = [];
 function settleFlips() {
   activeFlips.forEach(a => { try { a.cancel(); } catch (e) {} });
   activeFlips = [];
+  pages.forEach(p => p.classList.remove('is-turning'));
   // Limpia los overrides del giro (aun si quedó a mitad de camino) y re-aplica
   // el precalentado de hojas cercanas según el estado actual.
   pageBaseStyles();
@@ -969,6 +978,12 @@ function flipTo(target) {
     }
   }
 
+  // En un salto se sueltan las vecinas de la página vieja: libera memoria de GPU
+  // para pintar el destino, que recién ahora se hace visible.
+  if (Math.abs(target - cur) > 1) {
+    pages.forEach(p => { if (p !== moving && p !== under) p.style.visibility = 'hidden'; });
+  }
+
   cur = target;
   loadNear(); // asegura que la página destino tenga su imagen antes de revelarse
 
@@ -976,6 +991,8 @@ function flipTo(target) {
   moving.style.zIndex = pages.length + 5;
   moving.style.visibility = 'visible'; // pisa el hidden de .is-flipped mientras gira
   moving.style.willChange = 'transform, opacity';
+  moving.classList.add('is-turning');  // recién ahora hace falta pintar el dorso
+  under.style.visibility = 'visible';  // en un salto, el destino estaba en hidden
 
   activeFlips.push(moving.animate(flipKeyframes(dir), { duration: FLIP_MS, easing: FLIP_EASE, fill: 'forwards' }));
 
