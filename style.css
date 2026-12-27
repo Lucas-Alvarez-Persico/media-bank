@@ -373,15 +373,23 @@ body.is-table .book::after  { opacity: 1; }
   font-size: 9.65cqw;
   color: var(--cream);
   margin-bottom: 2.4cqw;
+  flex-shrink: 0;
 }
-.toc2 { list-style: none; }
+/* La lista se reparte el alto que deja el título, sean las secciones que sean:
+   al sumar una, las filas se compactan en vez de desbordar la página. */
+.toc2 {
+  list-style: none;
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+}
 .toc2__item {
   display: flex;
   align-items: baseline;
   gap: 1.85cqw;
-  /* Se toma también por alto (`cqh`): así el índice se compacta solo si más
-     adelante se suman secciones, en vez de desbordarse. */
-  padding: min(1.5cqw, 2cqh) 0;
+  flex: 1 1 0; min-height: 0; max-height: 72px;
+  /* `wrap` + `align-content` centra la fila en su alto sin perder la línea de
+     base común entre número y nombre. */
+  flex-wrap: wrap; align-content: center;
   border-top: 1px solid var(--line);
   cursor: pointer;
   transition: padding-left var(--transition), color var(--transition);
@@ -402,6 +410,7 @@ body.is-table .book::after  { opacity: 1; }
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: -0.01em;
+  line-height: 1.2;
   white-space: nowrap;
 }
 .toc2__line { flex: 1; border-bottom: 1px dotted rgba(242,236,225,0.2); transform: translateY(-5px); }
@@ -1565,12 +1574,9 @@ body.cv-abierto .topnav { opacity: 0; pointer-events: none; }
   .about__tags { gap: 8px; margin-top: 28px; }
   .about__tags li { font-size: 10px; padding: 7px 14px; }
 
-  /* «CONTENIDO» arranca debajo del rótulo «Índice» de la barra superior (55px):
-     antes se superponían. Al achicar la caja de contenido, las medidas en `cqh`
-     se recalculan solas y el índice queda algo más compacto — que es lo buscado. */
-  .pg--toc { padding-top: 64px; }
+  /* «CONTENIDO» arranca debajo del rótulo «Índice» de la barra superior. */
+  .pg--toc { padding-top: 58px; }
   .toc-title { font-size: min(9.5cqh, 14cqw); margin-bottom: 3cqh; }
-  .toc2__item { padding: 3.5cqh 0; }
   .toc2__n { font-size: 2.2cqw; width: 5.5cqw; }
   .toc2__label { font-size: min(5cqh, 5.6cqw); }
 
