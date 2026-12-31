@@ -193,6 +193,23 @@ const lopezTaiboItems = [
   clipLT('6-el-error-mas-comun.mp4', 'El error más común'),
 ];
 
+// Galería E-commerce — videos de producto, en el orden numerado de los
+// archivos (fotos/e-commerce/1.mp4 … 10.mp4). `ratio` (alto/ancho, 9:16)
+// reserva el lugar en el mural antes de que cargue el poster.
+const clipEcommerce = clipMaker('e-commerce', 'Video de producto');
+const ecommerceItems = [
+  clipEcommerce('1.mp4', 'Camisa Hera'),
+  clipEcommerce('2.mp4', 'Blazer Wine Oveja'),
+  clipEcommerce('3.mp4', 'Cazadora Willow'),
+  clipEcommerce('4.mp4', 'Cuello Camisa'),
+  clipEcommerce('5.mp4', 'Chaleco Annie'),
+  clipEcommerce('6.mp4', 'Campera Conejo'),
+  clipEcommerce('7.mp4', 'Campera Nutria'),
+  clipEcommerce('8.mp4', 'Blazer Vincenzo'),
+  clipEcommerce('9.mp4', 'Valeria Napalán'),
+  clipEcommerce('10.mp4', 'Blazer Wine Cabra'),
+].map(it => ({ ...it, ratio: 1.778 }));
+
 const comandanteItems = photos('el-comandante', [
   '2ee3bc238195039.690ff9183a1a1.webp', '38dae9238195039.690ff91839978.webp',
   '6b54fb238195039.690ff9183aa74.webp', '805c93238195039.690ff9183b0f4.webp',
@@ -297,11 +314,11 @@ const sections = [
     id: 'moda', label: 'Moda', nav: 'Moda', accent: '#c98aa6',
     desc: 'Campañas de moda, branding y paid media.',
     works: [
-      // Todavía sin videos: `galeriaVacia` deja el "Ver galería", que abre un
-      // "Próximamente". Al cargar `items` se muestra el mural normal.
-      { title: 'E-commerce', variant: 'full', coverSide: true, galeriaVacia: true,
+      // `rowOrder`: los videos se leen por filas, en el orden numerado.
+      { title: 'E-commerce', variant: 'full', coverSide: true, rowOrder: true,
+        dividerThumb: 'fotos/e-commerce/posters/1.jpg',
         desc: 'Realización y edición de videos de producto para plataformas de e-commerce y canales digitales.',
-        items: [] },
+        items: ecommerceItems },
       // BAFA — galería con sub-galerías (menú lateral al abrirla). Para cargar
       // los videos de cada sección:
       //   1) poné los .mp4 en fotos/bafa-<seccion>/ (arte, hoteleria, joyeria, moda)
