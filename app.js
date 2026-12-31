@@ -297,6 +297,11 @@ const sections = [
     id: 'moda', label: 'Moda', nav: 'Moda', accent: '#c98aa6',
     desc: 'Campañas de moda, branding y paid media.',
     works: [
+      // Todavía sin videos: `galeriaVacia` deja el "Ver galería", que abre un
+      // "Próximamente". Al cargar `items` se muestra el mural normal.
+      { title: 'E-commerce', variant: 'full', coverSide: true, galeriaVacia: true,
+        desc: 'Realización y edición de videos de producto para plataformas de e-commerce y canales digitales.',
+        items: [] },
       // BAFA — galería con sub-galerías (menú lateral al abrirla). Para cargar
       // los videos de cada sección:
       //   1) poné los .mp4 en fotos/bafa-<seccion>/ (arte, hoteleria, joyeria, moda)
@@ -516,7 +521,7 @@ function workInfoHTML(def) {
   const w = def.work;
   // Los videos no llevan link: la miniatura con el play alcanza. Un trabajo sin
   // material cargado todavía tampoco: no hay galería que abrir.
-  const sinGaleria = isVideoWork(w) || (!w.categories && !w.items.length);
+  const sinGaleria = isVideoWork(w) || (!w.categories && !w.items.length && !w.galeriaVacia);
   // `cta` propio: p. ej. la tapa de disco abre la caja, no una galería.
   const textoCta = w.cta || (sinGaleria ? '' : 'Ver galería');
   const cta = textoCta ? `<span class="work-cta">${textoCta} &#8594;</span>` : '';
@@ -1195,7 +1200,7 @@ function layoutRows(grid, items, els) {
 
 function openWork(work) {
   if (!work) return;
-  if (!work.categories && !work.items.length) return; // todavía sin material
+  if (!work.categories && !work.items.length && !work.galeriaVacia) return; // todavía sin material
   document.getElementById('workEyebrow').textContent = work.section ? work.section.label : '';
   document.getElementById('workTitle').textContent   = work.title;
   document.getElementById('workMeta').textContent    = work.meta || '';
@@ -1251,7 +1256,8 @@ function openWork(work) {
   } else {
     body.className = 'work__body';
     body.innerHTML = '';
-    body.appendChild(tileGrid(work.items, work.gridGallery,
+    if (!work.items.length) { lbItems = []; body.innerHTML = '<p class="cat-empty">Próximamente</p>'; }
+    else body.appendChild(tileGrid(work.items, work.gridGallery,
                               work.rowOrder || (work.section && work.section.rowOrder)));
   }
 
