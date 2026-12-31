@@ -638,6 +638,12 @@ body.is-table .book::after  { opacity: 1; }
   background:
     linear-gradient(97deg, rgba(6,6,6,0.97) 24%, rgba(6,6,6,0.72) 46%, rgba(6,6,6,0.2) 78%, rgba(6,6,6,0.06) 100%);
 }
+/* Tapas de fondo claro (`coverClara`): sombra extra detrás del número. */
+.v-full.is-side.is-clara .work-bg__grad {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(6,6,6,0.6) 0%, rgba(6,6,6,0) 32%),
+    linear-gradient(97deg, rgba(6,6,6,0.97) 24%, rgba(6,6,6,0.72) 46%, rgba(6,6,6,0.2) 78%, rgba(6,6,6,0.06) 100%);
+}
 .v-full.is-side .work-foot {
   top: 0; bottom: 0; right: auto;
   width: min(58%, 640px);
@@ -1596,6 +1602,11 @@ body.cv-abierto .topnav { opacity: 0; pointer-events: none; }
   }
   .v-full.is-side .work-bg__grad {
     background: linear-gradient(to top, rgba(6,6,6,0.96) 10%, rgba(6,6,6,0.2) 52%, rgba(6,6,6,0.5) 100%);
+  }
+  .v-full.is-side.is-clara .work-bg__grad {
+    background:
+      radial-gradient(circle at 100% 0%, rgba(6,6,6,0.5) 0%, rgba(6,6,6,0) 45%),
+      linear-gradient(to top, rgba(6,6,6,0.97) 14%, rgba(6,6,6,0.8) 36%, rgba(6,6,6,0.12) 60%, rgba(6,6,6,0.3) 100%);
   }
   .v-full.is-side .work-bg { background-position: center 40%; }
 

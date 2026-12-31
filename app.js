@@ -316,6 +316,8 @@ const sections = [
     works: [
       // `rowOrder`: los videos se leen por filas, en el orden numerado.
       { title: 'E-commerce', variant: 'full', coverSide: true, rowOrder: true,
+        // Encuadre arriba para no cortar cabezas; `coverClara` refuerza el velo.
+        cover: 'fotos/e-commerce/cover.jpg', coverPos: 'center top', coverClara: true,
         dividerThumb: 'fotos/e-commerce/posters/1.jpg',
         desc: 'Realización y edición de videos de producto para plataformas de e-commerce y canales digitales.',
         items: ecommerceItems },
@@ -600,7 +602,7 @@ function workHTML(def) {
   if (w.variant === 'full') {
     // is-side: tratamiento tipo "Sobre mí" — foto a la derecha, oscurecida a
     // la izquierda, texto en columna izquierda centrado.
-    const side = w.coverSide ? ' is-side' : '';
+    const side = (w.coverSide ? ' is-side' : '') + (w.coverClara ? ' is-clara' : '');
     return `
       <div class="pg pg--work v-full${side}${vid}" style="--accent:${acc}">
         <div class="work-bg lazy-bg" ${workCoverAttrs(w)}></div>
